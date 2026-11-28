@@ -4,6 +4,24 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 
 ---
 
+## 2026-11-28 – Session 3: Step 00 readiness check
+
+**Goal:** finish Step 00 (approved by the learner).
+
+### Done
+- Version checks run by Claude: node v24.12.0, npm 11.6.2, git 2.50.1, wrangler 4.169.0 (via `npx`, downloaded to the npx cache only, nothing added to the repo).
+- Check 4 run by Claude: `curl -i` on the GitHub API returned 200, JSON content type, `default_branch` `main`.
+- `step-00-readiness-check/NOTES.md` written: versions, the seven checks, setup.
+
+### Decisions
+- The learner said they are confident in all seven checks. Checks 2, 3, 5 and 6 are marked "self-assessed" in NOTES.md because their test answers were not recorded. Checks 1, 4 and 7 rest on evidence (the learner's own push, the curl output, the enforced deny rules and hook).
+
+### Open
+- The learner commits `step-00: readiness check`, tags `step-00-done` and pushes in GitHub Desktop.
+- Next is Step 01, starting with `/step-spec 01`.
+
+---
+
 ## 2026-11-27 – Session 2: transcript audit, gap-filling, graphify, backup check
 
 **Goal:** verify the knowledge base against every transcript before the working copy of the transcripts is removed; check the backup and the Claude Code config. Step 00 still **not** started.
