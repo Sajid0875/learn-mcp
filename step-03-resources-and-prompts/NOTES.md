@@ -112,5 +112,11 @@ A probe script against the live URL (it deletes its own test note) confirmed:
 
 ## Not verified yet
 
-- How ChatGPT shows resources and prompts (`chatgpt.png` still to take). Whether claude.ai on the web (rather than the Claude app) lists the notes as attachable resources.
+- How ChatGPT shows resources and prompts (not tested yet; `chatgpt.png` is from the MCP Inspector). Whether claude.ai on the web (rather than the Claude app) lists the notes as attachable resources.
 - Whether `list_changed` reaches listeners on other Worker copies (by design it can't), and whether the deployed Worker logs any error while delivering it (not checked with `wrangler tail`).
+
+## Reflection
+
+- **What I learned:** how to use MCP. This step was my first real introduction to MCP.
+- **What was hard and how I got past it:** it was an easy learning curve, because I study computer science at FAST and have been building AI agents for about a year. We also covered this concept in the Advanced AI program at GIKI, so yes, I am loving this whole thing.
+- **What I will learn next on my own:** I am excited to learn how to protect data between different companies.
