@@ -22,7 +22,8 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 
 ### Open
 - `claude.png` added and checked (tool calls visible). `chatgpt.png` still missing: ChatGPT rejects the connector form for both step URLs; retry with an icon (`stockroom-icon.png`).
-- Learner commits, tags `step-02-done`, pushes, and updates the form (last step 2, live URL).
+- Done: committed as 8bb47ff, tagged `step-02-done` (points at 8bb47ff) and pushed; checked on GitHub.
+- Add `chatgpt.png` in a later commit once ChatGPT accepts the connector.
 
 ## 2026-11-29 to 2026-12-01 – Session 4: Step 01 spec, plan, build (in progress)
 
@@ -143,3 +144,35 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 - Whether Claude project *threads* load `.claude/rules`, commands and agents is unknown (the README says threads don't load repo skills).
 - Transcript slash commands not in the docs I fetched (`/plan`, `/ultraplan`, `/btw`, `/insights`…) remain unverified.
 - Open decisions for the learner: see `IMPLEMENTATION_ROADMAP.md` §7.
+
+## 2026-12-06 – Step 03: resources and prompts (session `step-03-resources-and-prompts`)
+
+### What changed
+- Spec `agentic-engineering/specs/step-03-resources-and-prompts.md` written and approved (7 open questions, all as recommended).
+- `step-03-resources-and-prompts/`: step 02 code copied (without `src/examples/`, screenshots, README, NOTES), Worker renamed `learn-mcp-step-03`, `npm ci` from the existing lockfile (no new packages).
+- New `src/resources.ts` (`note://{id}` template, list capped at 100 newest, reads with `<note_text>` markers), `src/prompts.ts` (`summarize_notes`, optional `tag`), `noteAsText` and `newestNotes` in `src/notes.ts`, notifier wiring in `src/index.ts` / `src/server.ts` (version 3.0.0).
+- Tests: `test/helpers.ts` (shared), `test/resources-and-prompts.test.ts` (13 new). `NOTES.md` written.
+
+### Decisions
+- See the spec's Decisions. The main one: Workers' cross-request I/O rule stops `list_changed` from reaching another request's listen stream; kept the notify call, tested the wiring, documented the limit (step 15 fixes delivery).
+
+### Verified
+- `npm run typecheck` exit 0; `npm test` 25/25, run three times.
+
+### Not verified
+- Not deployed. Client behaviour for resources/prompts in claude.ai, Claude Desktop, ChatGPT; screenshots. Whether `list_changed` reaches a real client live.
+
+### Step 03 – verify and review (same session)
+- `/step-verify 03`: typecheck and 25/25 tests (via step-test-runner), secret scan clean, ignores and static rules fine. Learner items: fork sync (21 upstream commits behind, cached ref), deploy, screenshots, tag, form.
+- `/step-review 03`: 0 blockers; 6 important/minor findings and 5 nits confirmed and fixed (see the spec's "Review fixes"). One suggestion dropped (try/catch around notify: the Workers error is raised asynchronously in the listen stream, not in the call).
+- After fixes: `npm run typecheck` exit 0; `npm test` 28/28, three runs.
+- Still not verified: deploy, client behaviour, screenshots, live `list_changed`.
+
+### Step 03 – deploy (2026-12-07)
+- Deployed with the learner's approval: https://learn-mcp-step-03.sajid0875-mcp.workers.dev/mcp (version 4e8be14e).
+- Live probe (`scratchpad/probe3.mjs`, cleans up its own note): all resources/prompt/tool checks passed; `list_changed` was delivered live in 3/3 runs, which corrected the earlier "mostly not delivered" claim (that block comes from the local test runtime). Comments and NOTES.md fixed; tests still 28/28.
+- Not verified: client UIs (claude.ai, Claude Desktop, ChatGPT), screenshots, `wrangler tail` logs during delivery.
+
+### Step 03 – client checks (2026-12-07)
+- Claude app (Chat): the prompt shows under + → Plugins as "Summarize account notes" and works (`claude.png`); the notes did not appear as attachable resources; the connector page sorts tools by readOnly/destructive hints. Recorded in NOTES.md.
+- ChatGPT: deferred until the learner has a paid plan. MCP Inspector v2.18.0 (npx, with the learner's approval) against the live URL: Resources tab lists both notes + template and reads one (`chatgpt.png`); Prompts tab runs `summarize_notes` with a tag (`inspector-prompt.png`). Inspector stopped afterwards.
