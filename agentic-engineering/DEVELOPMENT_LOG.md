@@ -4,6 +4,26 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 
 ---
 
+## 2026-12-06 – Session 5: Step 02 tool design
+
+### Done
+- Step 01 committed, tagged `step-01-done`, pushed and submitted through the form (by the learner).
+- `/step-spec 02` wrote `specs/step-02-tool-design.md`; the learner approved it with the recommended answers.
+- Built `step-02-tool-design/`: four notes tools (`list_notes`, `get_note`, `create_note`, `delete_note`) on Workers KV (binding `NOTES`), with tight Zod schemas, output schemas, annotations and recoverable errors. A deliberately bad tool sits in `src/examples/` for comparison and is never registered.
+- KV namespace created and the Worker deployed as `learn-mcp-step-02` (both with the learner's approval).
+- Two read-only reviews (MCP quality, tenant/security). Fixed: "newest first" wording, cursor error text, test name, `<note_text>` markers and body character rules.
+
+### Decisions
+- Recorded in the spec's Decisions section. Main one: the KV-quota exposure of a public server is accepted until step 4 sign-in (free plan fails rather than bills).
+
+### Verified
+- `tsc` passes; `npm test` passes 12/12 (local KV).
+- Live server, redeployed with the review fixes (version d04c771f): tool list, create/get (body inside `<note_text>` markers), list, bad cursor gives `isError`, delete then not found, and a body with a marker is refused. The probe deleted its own note.
+
+### Open
+- `claude.png` added and checked (tool calls visible). `chatgpt.png` still missing: ChatGPT rejects the connector form for both step URLs; retry with an icon (`stockroom-icon.png`).
+- Learner commits, tags `step-02-done`, pushes, and updates the form (last step 2, live URL).
+
 ## 2026-11-29 to 2026-12-01 – Session 4: Step 01 spec, plan, build (in progress)
 
 ### Done
@@ -28,8 +48,10 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 - Read-only reviews (`tenant-security-reviewer`, `mcp-quality-reviewer`, first real use): no high or medium findings. Applied with approval: control-character and IANA-character validation (both inputs are echoed to the model), friendly messages, a route comment, 2 new tests.
 - New `ws` advisory (4 high, dev tools only) fixed by `wrangler` 4.171.0 and `@cloudflare/vitest-plugin` 1.10.3. Afterwards: audit 0, typecheck pass, 9/9 tests, redeployed and probed live.
 
+- 2026-12-06: the learner committed `34943b1`, tagged `step-01-done` and pushed (verified on GitHub), then submitted the form with last step 1 and the step-01 live URL.
+
 ### Open
-- The learner commits, tags `step-01-done`, pushes, and submits or updates the form.
+- Update the form after each new step (last step, live URL, defence link from step 4).
 - Optional: retake `chatgpt.png` with the tool call expanded, so the `greet` call itself is visible.
 
 ---

@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  // The day this step was created. No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-06",
+  "observability": {
+    "enabled": true
+  },
+  // Notes live in Workers KV, which every copy of the Worker can read,
+  // never in the Worker's memory. The id is not a secret: it is useless
+  // without this Cloudflare account's credentials.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "4ae1fb076f6a435c84300437be4da8be"
+    }
+  ]
+}
