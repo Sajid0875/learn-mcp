@@ -4,6 +4,36 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 
 ---
 
+## 2026-11-29 to 2026-12-01 – Session 4: Step 01 spec, plan, build (in progress)
+
+### Done
+- `/step-spec 01` wrote `agentic-engineering/specs/step-01-hello-world.md`; the learner approved it and the plan (added to the spec).
+- Package names and versions confirmed from Cloudflare's handler API page and `npm view`, not guessed (`@modelcontextprotocol/server` 2.4.0 is the exact peer of `agents` 0.34.1).
+- `npm install` first failed with EACCES: 77 root-owned files in the learner's `~/.npm` cache. The learner fixed it with `sudo chown`; Claude verified 0 root-owned files before retrying.
+- Server written: `src/index.ts` (handler at module level), `src/server.ts` (factory with `greet`, `get_time`), `wrangler.jsonc`, `tsconfig.json`, `vitest.config.ts`, `test/stateless.test.ts`.
+- The planned test package turned out deprecated, and it was the source of all 6 high-severity audit findings. Swapped to `@cloudflare/vitest-plugin@1.10.2` with the learner's approval; `npm audit` now reports 0 vulnerabilities.
+
+### Verified
+- `npm run typecheck`: exit 0 (TypeScript 7.0.2).
+- `npm test` (via the `step-test-runner` subagent, first real use; result re-checked in the log): 7/7 passed, including 20 concurrent `greet` calls each returning its own name.
+- `wrangler dev` plus a probe script: tool list and annotations, both tools, all error cases, `GET /mcp` → 405.
+
+- MCP Inspector (run by the learner against `http://localhost:8787/mcp`): both tools listed and called successfully.
+
+- Cloudflare login attempts: the localhost callback timed out twice (browser couldn't reach `localhost:8976`, even with `--callback-host=127.0.0.1`); the `--device` flow was started but the code expired.
+
+- 2026-12-06: `wrangler login --device` succeeded. The learner registered the `sajid0875-mcp` workers.dev subdomain. Deployed to `https://learn-mcp-step-01.sajid0875-mcp.workers.dev/mcp` (the HTTPS certificate took about 80 s on the new subdomain). Live probe: tools, results and errors all correct.
+- The learner connected the server in claude.ai and ChatGPT. Claude reviewed both screenshots (no private data); `claude.png` was JPEG data, so it was converted to a real PNG.
+- `NOTES.md` written (live URL first).
+- Read-only reviews (`tenant-security-reviewer`, `mcp-quality-reviewer`, first real use): no high or medium findings. Applied with approval: control-character and IANA-character validation (both inputs are echoed to the model), friendly messages, a route comment, 2 new tests.
+- New `ws` advisory (4 high, dev tools only) fixed by `wrangler` 4.171.0 and `@cloudflare/vitest-plugin` 1.10.3. Afterwards: audit 0, typecheck pass, 9/9 tests, redeployed and probed live.
+
+### Open
+- The learner commits, tags `step-01-done`, pushes, and submits or updates the form.
+- Optional: retake `chatgpt.png` with the tool call expanded, so the `greet` call itself is visible.
+
+---
+
 ## 2026-11-28 – Session 3: Step 00 readiness check
 
 **Goal:** finish Step 00 (approved by the learner).
