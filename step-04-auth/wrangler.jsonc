@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // One Worker per step, so earlier steps stay live while they are graded.
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // The day this step was created (UTC). No nodejs_compat flag: Node.js
+  // compatibility is on by default for dates from 2026-08-04.
+  "compatibility_date": "2026-12-07",
+  "observability": {
+    "enabled": true
+  },
+  // Not secret: the public URL of this Worker. Better Auth uses it as the
+  // OAuth issuer and to build the /mcp resource URL that tokens are bound to.
+  // For `wrangler dev`, override it in .dev.vars (see .dev.vars.example).
+  // BETTER_AUTH_SECRET is a secret: `wrangler secret put`, never here.
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.sajid0875-mcp.workers.dev"
+  },
+  // Notes live in Workers KV, in this step's own namespace (never step 03's).
+  // The id is not a secret: it is useless without this account's credentials.
+  "kv_namespaces": [
+    {
+      "binding": "NOTES",
+      "id": "5edf10a9134e4d8f8d594199ce05abd2"
+    }
+  ],
+  // D1 holds auth data only: users, sessions, OAuth clients, consents,
+  // signing keys, companies and memberships. Migrations come from Better
+  // Auth's CLI and are applied with `wrangler d1 migrations apply`.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "473c4857-cd6f-497c-b9cd-d88ef44ab9cf",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

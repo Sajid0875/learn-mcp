@@ -54,7 +54,7 @@ From inside `step-02-tool-design/`:
 npm install          # install pinned dependencies
 npm run dev          # local server at http://localhost:8787/mcp (uses local KV)
 npm run typecheck    # wrangler types && tsc
-npm test             # Vitest in the Workers runtime (12 tests, local KV)
+npm test             # Vitest in the Workers runtime (15 tests, local KV)
 npm run deploy       # wrangler deploy (needs `npx wrangler login --device` first)
 ```
 
@@ -72,6 +72,15 @@ The KV namespace was created once with `npx wrangler kv namespace create NOTES`,
 
 - `npm run typecheck` passes (TypeScript 7.0.2) and `npm test` passes 12/12. The tests cover: a note created in one request read in another (inside `<note_text>` markers); a body that tries to close the marker is refused; delete then not found; 10 concurrent creates with unique ids; empty list; paging; schema errors; the not-found message; annotations.
 - Live server: all four tools, the `<note_text>` markers, the bad-cursor error, the not-found error and the marker refusal answer correctly. The probe deleted its own test note.
+
+
+## ChatGPT connector: still rejected (2026-12-07)
+
+ChatGPT's "create plugin" form fails with "Some app settings were rejected. Check the server URL or tunnel ID, icon, and authentication settings", with a ChatGPT Plus plan, the right URL and No authentication.
+
+- **First guess (wrong):** a request with `Origin: https://chatgpt.com` got 403 "Invalid Origin" from `createMcpHandler`'s default allowlist, so `src/index.ts` now also allows `chatgpt.com` and `chat.openai.com` (localhost kept, never `"*"`; `test/origin.test.ts` checks it, and another site's Origin is still refused live). That change is harmless, but it was not the cause.
+- **What the live log showed** (`wrangler tail` while clicking Create on step 02): ChatGPT (`openai-mcp/1.0.0`) reached the server, sent **no** Origin header, and both of its requests, `server/discover` and `tools/list`, returned **200 OK**. So the server answers ChatGPT correctly and the rejection happens on ChatGPT's side afterwards. The cause is still unknown.
+- **Next:** ask in the bootcamp's issues (no secrets), and retry when ChatGPT's connector form changes. Until then `chatgpt.png` is from the MCP Inspector, as the checklist allows.
 
 ## Screenshots
 

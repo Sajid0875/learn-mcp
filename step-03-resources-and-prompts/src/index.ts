@@ -1,5 +1,15 @@
+import { localhostAllowedOrigins } from "@modelcontextprotocol/server";
 import { createMcpHandler } from "agents/mcp/server";
 import { createServer } from "./server";
+
+// Requests that carry a browser Origin header must come from one of these
+// hostnames (a guard against web pages calling the server from a user's
+// browser). Clients that connect server-to-server, like Claude and ChatGPT's
+// connector check, send no Origin and are not affected. ChatGPT's web
+// hostnames are allowed too, in case ChatGPT ever calls from the browser;
+// never "*". Passing a list replaces the defaults, so localhost stays in it
+// for local tools such as the MCP Inspector.
+const allowedOriginHostnames = [...localhostAllowedOrigins(), "chatgpt.com", "chat.openai.com"];
 
 // Created once, when the Worker starts. The handler itself holds no request
 // data: for every request it calls createServer() to build a fresh McpServer.
@@ -11,7 +21,7 @@ import { createServer } from "./server";
 // (2026-12-07); the local test runtime blocks the same cross-request write
 // ("Cannot perform I/O on behalf of a different request"). Either way the
 // tool succeeds. Reliable delivery across copies is step 15 (Events).
-const mcpHandler = createMcpHandler(() => createServer(mcpHandler.notify), { route: "/mcp" });
+const mcpHandler = createMcpHandler(() => createServer(mcpHandler.notify), { route: "/mcp", allowedOriginHostnames });
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {

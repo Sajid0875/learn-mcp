@@ -170,3 +170,8 @@ Deploy (2026-12-07, approved by the learner):
 
 - **Deployed `learn-mcp-step-03`** to https://learn-mcp-step-03.sajid0875-mcp.workers.dev/mcp; live probe passed (capabilities, template, prompt, create → list → read → delete, not-found `-32602`).
 - **Correction:** the deployed Worker *did* deliver `list_changed` to a listen stream in 3/3 probes (one client, probably one isolate). The cross-request block is from the local test runtime. Comments in `src/index.ts`, the test file and NOTES.md were corrected (comment-only changes, so no redeploy needed). Still best-effort: no delivery across isolates.
+
+ChatGPT fix (2026-12-07, approved by the learner):
+
+- **Origin allowlist:** ChatGPT's connector form failed because `createMcpHandler` refused `Origin: https://chatgpt.com` (403 "Invalid Origin"). Added `allowedOriginHostnames` = localhost + `chatgpt.com` + `chat.openai.com` (never `"*"`) in steps 02 and 03, with `test/origin.test.ts`. Redeployed both; live check: no Origin 200, ChatGPT 200, other site 403. Step 02 tests 15/15, step 03 31/31.
+- **Correction (same day):** `wrangler tail` during a ChatGPT attempt showed `openai-mcp/1.0.0` sending no Origin, with `server/discover` and `tools/list` both 200. The Origin allowlist was not the cause; kept as harmless, comments and NOTES corrected. ChatGPT's rejection is still unexplained.

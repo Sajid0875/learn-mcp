@@ -176,3 +176,33 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 ### Step 03 – client checks (2026-12-07)
 - Claude app (Chat): the prompt shows under + → Plugins as "Summarize account notes" and works (`claude.png`); the notes did not appear as attachable resources; the connector page sorts tools by readOnly/destructive hints. Recorded in NOTES.md.
 - ChatGPT: deferred until the learner has a paid plan. MCP Inspector v2.18.0 (npx, with the learner's approval) against the live URL: Resources tab lists both notes + template and reads one (`chatgpt.png`); Prompts tab runs `summarize_notes` with a tag (`inspector-prompt.png`). Inspector stopped afterwards.
+
+### Steps 02 and 03 – ChatGPT connector fix (2026-12-07)
+- Diagnosis: ChatGPT's "Some app settings were rejected" matched a 403 "Invalid Origin: chatgpt.com" from the agents `createMcpHandler` default Origin allowlist. (A pasted claim that the hostname didn't resolve was wrong: `dig` and curl both reach it.)
+- Fix: `allowedOriginHostnames` = localhost + chatgpt.com + chat.openai.com in both steps' `src/index.ts`; new `test/origin.test.ts`. Step 02 15/15, step 03 31/31; both redeployed (step 02 220a4656, step 03 98225012); live: none/ChatGPT 200, evil.example 403.
+- Not verified yet: ChatGPT accepting the connector (learner to retry).
+- Correction: `wrangler tail` (with approval) during the learner's retry showed ChatGPT (`openai-mcp/1.0.0`) sending no Origin; `server/discover` and `tools/list` both returned 200. The Origin theory was wrong; comments in both `src/index.ts` (comment-only, no redeploy) and both NOTES.md corrected. ChatGPT still rejects; cause unknown. Moving on to step 4 at the learner's request.
+
+## 2026-12-07 – Step 04: Better Auth + D1 (session step-04-auth)
+
+### What changed
+- Spec `specs/step-04-auth.md` approved with the recommended answers; Decisions filled in.
+- **Setup:** `step-04-auth/` copied from step 03. New KV `learn-mcp-step-04-notes` and D1 `learn-mcp-step-04-auth` (both created with approval). Better Auth 1.7.30 installed (`better-auth`, `@better-auth/mcp`, `@better-auth/cimd`, and the `auth` CLI as a dev dependency).
+- **New source files:** `src/auth.ts`, `identity.ts`, `companies.ts`, `pages.ts`, `cimd-fetch.ts`, `env.d.ts`.
+- **Changed source files:** `src/index.ts`, `notes.ts`, `resources.ts`, `server.ts` (adds `list_company_members`), `prompts.ts`.
+- **Migrations:** `0001_better_auth.sql` (generated) and `0002_member_unique.sql`.
+- **Tests:** `auth`, `isolation`, `roles` and `cimd-fetch`, plus the adapted step 02/03 tests and `test/setup.ts`, which applies the D1 migrations.
+- `/step-review 04`: 0 blockers. All 5 important findings and the nits were fixed (see the spec); one nit was dropped as incorrect.
+- `/step-verify 04`: typecheck exit 0 and tests 86/86 (step-test-runner). The secret scan is clean apart from the CLI placeholder; static checks pass.
+- **Deployed with approval:**
+  - remote D1 migrations 0001 and 0002 applied
+  - deployed `learn-mcp-step-04` (version 943f543f)
+  - `BETTER_AUTH_SECRET` generated and piped into `wrangler secret put`, never printed
+  - live checks: 401 with `resource_metadata`, both metadata documents, `/sign-in` 200, step 03 still live
+- `NOTES.md` written with the live URL, the flow, the isolation and security decisions, the client checklist and the EMA notes. Reflection and video are left for the learner.
+
+### Not verified
+- Signing in from claude.ai, Claude Desktop and ChatGPT; which registration (CIMD or DCR) each uses; a live CIMD fetch of a real client document; screenshots.
+- ChatGPT may still reject the app (open issue from steps 02/03).
+- Local browser check only (sign-up → consent → code), against `wrangler dev` with a throwaway test account; that local state was deleted afterwards.
+- Later the same day: the learner connected claude.ai with OAuth. The first attempt used "no sign-in" and got a 401 warning, so they removed the connector and added it again. Claude registered with CIMD ("Identified by claude.ai" on consent). save_note, list_notes and list_company_members all worked live. NOTES updated. ChatGPT and the screenshots are still open.

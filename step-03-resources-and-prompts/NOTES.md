@@ -78,7 +78,7 @@ From inside `step-03-resources-and-prompts/`:
 npm install          # install pinned dependencies
 npm run dev          # local server at http://localhost:8787/mcp (uses local KV)
 npm run typecheck    # wrangler types && tsc
-npm test             # Vitest in the Workers runtime (28 tests, local KV)
+npm test             # Vitest in the Workers runtime (31 tests, local KV)
 npm run deploy       # wrangler deploy as learn-mcp-step-03
 ```
 
@@ -114,6 +114,15 @@ A probe script against the live URL (it deletes its own test note) confirmed:
 
 - How ChatGPT shows resources and prompts (not tested yet; `chatgpt.png` is from the MCP Inspector). Whether claude.ai on the web (rather than the Claude app) lists the notes as attachable resources.
 - Whether `list_changed` reaches listeners on other Worker copies (by design it can't), and whether the deployed Worker logs any error while delivering it (not checked with `wrangler tail`).
+
+
+## ChatGPT connector: still rejected (2026-12-07)
+
+ChatGPT's "create plugin" form fails with "Some app settings were rejected. Check the server URL or tunnel ID, icon, and authentication settings", with a ChatGPT Plus plan, the right URL and No authentication.
+
+- **First guess (wrong):** a request with `Origin: https://chatgpt.com` got 403 "Invalid Origin" from `createMcpHandler`'s default allowlist, so `src/index.ts` now also allows `chatgpt.com` and `chat.openai.com` (localhost kept, never `"*"`; `test/origin.test.ts` checks it, and another site's Origin is still refused live). That change is harmless, but it was not the cause.
+- **What the live log showed** (`wrangler tail` while clicking Create on step 02): ChatGPT (`openai-mcp/1.0.0`) reached the server, sent **no** Origin header, and both of its requests, `server/discover` and `tools/list`, returned **200 OK**. So the server answers ChatGPT correctly and the rejection happens on ChatGPT's side afterwards. The cause is still unknown.
+- **Next:** ask in the bootcamp's issues (no secrets), and retry when ChatGPT's connector form changes. Until then `chatgpt.png` is from the MCP Inspector, as the checklist allows.
 
 ## Reflection
 
