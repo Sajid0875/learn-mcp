@@ -1,0 +1,8 @@
+# Copy this file to .dev.vars for `npm run dev` (.dev.vars is git-ignored).
+# Generate your own secret in your terminal: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-output-of-openssl-rand-base64-32
+# Local URL of `wrangler dev`, so tokens are issued for http://localhost:8787/mcp
+BETTER_AUTH_URL=http://localhost:8787
+
+# Use the step-05 dev branch locally; never paste an owner URL into source.
+DATABASE_URL=postgresql://USER:PASSWORD@YOUR-NEON-HOST/neondb?sslmode=require

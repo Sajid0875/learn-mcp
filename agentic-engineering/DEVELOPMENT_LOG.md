@@ -206,3 +206,55 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 - ChatGPT may still reject the app (open issue from steps 02/03).
 - Local browser check only (sign-up → consent → code), against `wrangler dev` with a throwaway test account; that local state was deleted afterwards.
 - Later the same day: the learner connected claude.ai with OAuth. The first attempt used "no sign-in" and got a 401 warning, so they removed the connector and added it again. Claude registered with CIMD ("Identified by claude.ai" on consent). save_note, list_notes and list_company_members all worked live. NOTES updated. ChatGPT and the screenshots are still open.
+
+## 2026-12-07/08 – Step 05: deploy (session continued)
+
+### What changed
+- Created D1 `learn-mcp-step-05-auth` (2 of 10 free) with approval, applied remote auth migrations 0001 and 0002, and put its real ID in `wrangler.jsonc`.
+- Set `BETTER_AUTH_URL` in `wrangler.jsonc` to `https://learn-mcp-step-05.sajid0875-mcp.workers.dev`. Local dev still uses localhost from `.dev.vars`. Typecheck exit 0.
+- `BETTER_AUTH_SECRET` was piped from openssl into `wrangler secret put` and never printed. (Correction, 2026-12-08: no Neon account existed at this point. The first `DATABASE_URL` the learner set was not a working Neon URL, and the earlier "it works" was mistaken.)
+- Deployed `learn-mcp-step-05` (version faf71046). `/mcp` returns 401 and the protected-resource metadata is correct.
+- The learner's first sign-in attempts used their step 4 credentials and hit Better Auth's `/sign-in/email` rate limit (3 per 10 s). They signed up fresh. Company `9KoLJlROhPNfa7KPnnq7YBasRYugZIJv` was created, consent was given and refresh tokens were issued.
+- NOTES.md line 1 now has the live URL.
+
+### Not verified
+- The seed run and whether a read-only role was used: done by the learner with their own credentials, not seen here. The learner reports that Claude answers the sales questions.
+- ChatGPT, screenshots, the reflection lines, and the outdated "No deployment…" paragraph in NOTES.md are left for the learner. `/step-verify 05` and `/step-review 05` were not run in this session.
+
+### 2026-12-08 follow-up
+- describe_schema failed live. Added code-only error logging to the sales tools (`sales_tool_failed` with the SQLSTATE or error name, never the message) and redeployed (version e9254a66), with approval. Typecheck 0, tests 48 passed and 2 skipped.
+- The learner then created a Neon account (project `my-first-project`, branch `step-05`). The owner password was shown in a screenshot and again in terminal output, so it was reset; the final password was never shown to Claude.
+- Terminal paste didn't work (the clipboard was empty because Neon's Copy button failed). The learner pasted the URL into a private scratch file instead. A script removed `channel_binding` and `-pooler`, ran migrate and seed, and piped the URL into `wrangler secret put`, then deleted the file. All three succeeded.
+- Verified live through the step 5 connector: describe_schema returns the 5 tables, and monthly_revenue Jan–Mar 2025 = 600.00 / 714.00 / 828.00.
+- Open: the Worker uses the owner role, not a read-only role. ChatGPT and the screenshots are still to do.
+
+## 2026-12-08 – Step 06: Neon branch, Hyperdrive and deploy
+
+### What changed
+- Neon branch `step-06` created from `step-05` in the console (built-in browser, learner signed in; auto-delete set to Never). No dev branch yet.
+- The owner URL went into the git-ignored `step-06-neon-production/.env.neon-owner`, pasted by the learner. Copying from the browser pane didn't reach the system clipboard. The project hook blocks Claude commands that name `.env`, so the learner first ran the scratch setup script; at their request Claude then ran it. The script reads the file itself and prints no secrets.
+- `db:migrate` applied 005 (001–004 skipped with matching checksums). The first attempt failed; a verbose rerun succeeded. The likely cause is compute wake-up beyond the 5 s connect timeout (not proven).
+- The connector password was generated and set over psql, never printed. Connector login with no company setting sees 0 orders.
+- Hyperdrive `learn-mcp-step-06` (777ac5fb…ab33): connector user, direct host, caching disabled. Its ID is in `wrangler.jsonc`, and `hyperdrive:check` passed.
+- Typecheck 0; tests 49 passed, 3 skipped (step-test-runner).
+- Deployed version f94e6707 with `--secrets-file` (fresh BETTER_AUTH_SECRET in a 0600 temp file, deleted afterwards). Live: /mcp 401 + resource_metadata, /sign-in 200, step 05 still 401. The first seconds after the first deploy returned 404 while the workers.dev route propagated.
+- The learner signed up in Claude. Company 12zxXLFY…mvd was seeded: 3 customers, 3 products, 36 orders, 108 lines. Correction: an earlier report of 12/12/144/432 was wrong. It was counted as neondb_owner, which has BYPASSRLS on Neon, so it covered all 4 companies on the branch; recounted with an explicit org_id filter. The connector has rolbypassrls=false (verified).
+- Client pass 1: the summary matched the seed ($14,724.00 / 12 months). create_order saved orders 124 and 125 with different UUIDs (the model made a new UUID on the repeat), so the same-UUID retry is untested. The Claude paging screenshot shows the connector label "stockroom-step5", but list_orders only exists in step 6, so the URL is probably step 6 under an old name (unconfirmed).
+- NOTES.md: live URL and a "Production deployment" section.
+
+### Not verified
+- Client passes in Claude and ChatGPT (paging, summary, create_order, retry), screenshots, a second-company isolation check against the deployment, Hyperdrive metrics during calls, DB-backed tests in this session. `/step-verify 06` and `/step-review 06` were not run.
+- `.env.neon-owner` still holds the owner URL. The learner should delete it (the hook stops Claude from doing so).
+- Same-UUID retry: the learner chose not to run it in a client. The order count is unchanged at 38, which says nothing about retries. Covered only by the earlier local DB tests.
+- Correction: Claude's screenshot (saved as claude.png) shows the same-UUID repeat returning the original #125. Orders #124 and #125 came from two client runs with separate UUIDs, not from the model inventing a UUID. Retry protection is verified live (one DB row for that UUID). chatgpt.png (summary) saved from the learner's screenshot. Neither screenshot shows paging + create_order together in each app.
+
+### Step 06 – review fixes 2–6 and redeploy (2026-12-08)
+- New list_customers and list_products (src/catalog.ts). server.ts rewritten: one registration per tool and a compact text rendering per tool. The MCP spec's backwards-compat advice means rows are kept in the text, not a one-liner.
+- Migration 006: connector least privilege. create_order no longer uses FOR SHARE, because that lock needs UPDATE privilege. DB tests adjusted: planted policy moved to orders, price update done by the owner, privilege assertions and a catalog test added.
+- forTenant: three safety queries merged into one. A loud warning when the Workers+Postgres suite is skipped.
+- Verified: tsc 0. Disposable local PG16 (port 55432, stopped and removed afterwards): test:db 12/12, npm test 52/52 with 0 skipped.
+- 006 applied to Neon step-06 via the scratch script (owner URL from the ignored file, never printed); grants checked in information_schema. Redeployed version 46b1ccc1; /mcp 401, /sign-in 200, hyperdrive:check passed, BETTER_AUTH_SECRET still set.
+- Not verified: live create_order, list_products and list_customers in a client after 006. Finding 1 (requestId wording) and 7 (readability of orders.ts) not done. The owner password is still not reset (owner login still works), and .env.neon-owner is still on disk.
+- Live after 006: Claude list_products and create_order worked. Order #126 is saved once at the catalog price 30.00; company orders = 39. wrangler tail (filtered: method, path, status, logs) showed Claude-User /mcp 200s and no sales_tool_failed. An earlier "Both worked" was not a real test (the learner hadn't sent the prompt); the empty log exposed it. Noise to look into: "Postgres connection interrupted" logged on successful calls (pg client error handler, probably at close). Screenshot saved as claude-2.png.
+- The learner deleted step-06-neon-production/.env.neon-owner (confirmed gone). The owner password reset in Neon is still pending/unconfirmed.
+- The learner reset the step-06 neondb_owner password in the Neon console (reported, not verified by Claude). The old owner credential, which was exposed to a reviewer subagent, is now invalid. The Worker is unaffected (connector via Hyperdrive).
