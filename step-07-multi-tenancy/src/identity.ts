@@ -1,6 +1,6 @@
 import type { AuthInfo } from "@modelcontextprotocol/server";
 import { membershipOf, oauthClient } from "./companies";
-import { resolvedTenant, tenantTierOf, type TenantContext } from "./tenant";
+import { resolvedTenant, tenantTierOf, type TenantContext, type TenantTier } from "./tenant";
 
 // Who is calling, resolved once per request from the verified access token
 // (user and company) and the D1 membership table (role and company name).
@@ -41,13 +41,16 @@ export async function resolveIdentity(db: D1Database, claims: VerifiedClaims): P
   // that holds the token must also still exist and not be disabled.
   let membership;
   let client;
-  let tier;
+  let tier: TenantTier | undefined;
   try {
-    [membership, client, tier] = await Promise.all([
+    [membership, client] = await Promise.all([
       membershipOf(db, orgId, userId),
       clientId ? oauthClient(db, clientId) : Promise.resolve(null),
-      tenantTierOf(db, orgId),
     ]);
+    // Only after membership is proven: tenantTierOf may register the company
+    // (a control-plane write), which must never happen for a company the
+    // caller does not belong to, or one that does not exist.
+    if (membership && client && !client.disabled) tier = await tenantTierOf(db, orgId);
   } catch {
     // Never fail open: if we can't check, we don't run the tool.
     return { ok: false, status: 503, message: "The sign-in check is unavailable right now. Try again in a moment." };
@@ -66,6 +69,8 @@ export async function resolveIdentity(db: D1Database, claims: VerifiedClaims): P
       message: "You are no longer a member of this company. Disconnect the connector, then connect and sign in again.",
     };
   }
+  // Unreachable when membership and client passed, but never guess a tier.
+  if (!tier) return { ok: false, status: 503, message: "The sign-in check is unavailable right now. Try again in a moment." };
   return { ok: true, identity: resolvedTenant({ userId, orgId, role: membership.role, companyName: membership.companyName, tier }) };
 }
 

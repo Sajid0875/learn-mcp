@@ -6,16 +6,16 @@
 -- prompt-injected tool call could do even inside the caller's own company.
 
 REVOKE ALL ON customers, categories, products, orders, order_items, order_counters
-  FROM stockroom_step07_connector;
-REVOKE ALL ON ALL TABLES IN SCHEMA staging FROM stockroom_step07_connector;
+  FROM stockroom_step06_connector;
+REVOKE ALL ON ALL TABLES IN SCHEMA staging FROM stockroom_step06_connector;
 
 GRANT SELECT ON customers, categories, products, orders, order_items, order_counters
-  TO stockroom_step07_connector;
-GRANT INSERT ON orders, order_items TO stockroom_step07_connector;
+  TO stockroom_step06_connector;
+GRANT INSERT ON orders, order_items TO stockroom_step06_connector;
 -- create_order allocates IDs with INSERT ... ON CONFLICT DO UPDATE SET last_id,
 -- which needs INSERT on the table and UPDATE on that one column only.
-GRANT INSERT, UPDATE (last_id) ON order_counters TO stockroom_step07_connector;
+GRANT INSERT, UPDATE (last_id) ON order_counters TO stockroom_step06_connector;
 
 -- compare_designs reads only the original spreadsheet table. The 1NF/2NF
 -- teaching tables stay readable by the owner, not by the Worker.
-GRANT SELECT ON staging.flat_sales TO stockroom_step07_connector;
+GRANT SELECT ON staging.flat_sales TO stockroom_step06_connector;

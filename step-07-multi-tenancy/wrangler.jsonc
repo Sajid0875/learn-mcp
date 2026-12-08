@@ -20,11 +20,11 @@
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE_SHARED",
-      "id": "REPLACE_WITH_STEP_07_SHARED_HYPERDRIVE_ID"
+      "id": "15fc318b9a654c248b5df7317b52a5a6"
     },
     {
       "binding": "HYPERDRIVE_ENTERPRISE",
-      "id": "REPLACE_WITH_STEP_07_ENTERPRISE_HYPERDRIVE_ID"
+      "id": "d853b48f982a4863acae58af3fdf9835"
     }
   ],
   "kv_namespaces": [

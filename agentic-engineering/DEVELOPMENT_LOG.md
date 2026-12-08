@@ -258,3 +258,54 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 - Live after 006: Claude list_products and create_order worked. Order #126 is saved once at the catalog price 30.00; company orders = 39. wrangler tail (filtered: method, path, status, logs) showed Claude-User /mcp 200s and no sales_tool_failed. An earlier "Both worked" was not a real test (the learner hadn't sent the prompt); the empty log exposed it. Noise to look into: "Postgres connection interrupted" logged on successful calls (pg client error handler, probably at close). Screenshot saved as claude-2.png.
 - The learner deleted step-06-neon-production/.env.neon-owner (confirmed gone). The owner password reset in Neon is still pending/unconfirmed.
 - The learner reset the step-06 neondb_owner password in the Neon console (reported, not verified by Claude). The old owner credential, which was exposed to a reviewer subagent, is now invalid. The Worker is unaffected (connector via Hyperdrive).
+
+## 2026-12-08 – Step 07: Neon, Hyperdrive and deploy (continuing the other session's commit 7e5e8ef)
+
+### What changed
+- The other session's report was checked rather than trusted. D1 migrations and KV exist; Hyperdrive IDs were placeholders; no NOTES.md or TENANCY.md; test-db/ not copied.
+- Bug fixed: 005/006 had been edited (role rename), which would fail checksums on a branch copied from step-06. Both are restored to step-6 bytes; new 007_step07_connector.sql; settings migration renamed to 008 (git mv, staged rename only; nothing committed). check-hyperdrive.ts now checks both bindings.
+- Local PG16 (disposable): step-6 upgrade and fresh install both give 001–008, forced RLS 12/12, the same grants; vitest with TEST_DATABASE_ADMIN_URL 55/55.
+- Neon: branch step-07 from step-06 (auto-delete never). Enterprise = database stockroom_enterprise on the same branch (trade-off noted). The learner pasted the owner URL into the repo-root .env.neon-owner (outside step folders); the scratch script read it and printed no secrets. Migrations on both DBs; connector password set once; connector sees 0 orders without a tenant.
+- Hyperdrive shared 15fc318b…, enterprise d853b48f…, caching disabled; hyperdrive:check passed for both.
+- Typecheck 0; npm test 52 passed, 3 skipped. Deployed d9bf799a with --secrets-file (fresh secret, temp file removed). Live: 401 + resource_metadata, /sign-in 200, step 06 still live.
+- NOTES.md created with the live URL, the setup record and what's left.
+
+### Not verified
+- Sign-in, tier assignment, seeding, any tool call on step 7 in a client; cross-tenant behaviour live; the rest of the other session's code (not reviewed). The repo-root .env.neon-owner is still on disk (needed for seeding).
+- Step 07 test companies: Sajid Traders (shared) and fayaz's company (enterprise, set by a D1 tenant_registry upsert with the learner's approval). Seeded into neondb and stockroom_enterprise respectively; counts with explicit org filters show each DB holds only its company. Live tool calls not yet tested.
+- Step 07 client check: Claude (connector "step7-stockholm", Sajid Traders/shared) listed its own #123/#122 → saved as claude.png. ChatGPT created order #127, which is in neither step-07 database; it matches the step-06 company's next ID, so the ChatGPT connector points at Step 6 (inferred; step-06 DB not checked since its owner password was reset). The ChatGPT screenshot was not saved as step-7 evidence.
+- ChatGPT step-7 order #124 landed in neondb under Sajid Traders (shared); the enterprise DB is unchanged, so ChatGPT was signed in as the shared user. Saved as chatgpt.png. The enterprise user has not been exercised in any client.
+
+## 2026-12-08 – Step 07: cross-tenant suite
+
+### What changed
+- New test/tenancy/cross-tenant.test.ts (runs with npm test). Companies A and B are shared-tier; E is enterprise-tier, with its own database. Without Postgres (4 tests):
+  - no tool takes an org, company, tenant or user field;
+  - no resources or prompts are published, and a guessed resource URI is refused;
+  - extra orgId and KV-key arguments are refused;
+  - a forged token for another company, or a made-up one, gets 403;
+  - a member gets 403 on admin actions;
+  - an admin can't remove another company's member;
+  - a removed member gets 403 on the next call, with the same token.
+- With Postgres (7 tests):
+  - each company's rows are only in its tier's database;
+  - customer and product IDs 900, which exist only in A, can't be read, filtered on or ordered by B or E;
+  - each new order is visible only to the company that made it, in both tiers;
+  - a cursor replayed by another company is refused;
+  - settings and their KV keys are per company, and a poisoned B key affects only B;
+  - a query with no WHERE clause returns only the current company, and returns 0 rows when no company is set;
+  - a cross-company INSERT fails with 42501 (WITH CHECK);
+  - a misrouted tier shows an empty company, not another company.
+- scripts/test-fixture.ts: one connector password per run (derived from the admin URL), and setup serialized by an advisory lock. The connector role is cluster-wide, so two fixtures, or parallel test files, would otherwise reset its password or race to create it.
+- src/identity.ts (bug the suite found): tenantTierOf, which can insert into tenant_registry, ran in parallel with the membership check. A token for a non-existent company got 503 from the foreign-key error, and a non-member's token for a real company could register it. The tier lookup now runs only after membership and client are proven; an unknown tier is refused with 503, never guessed.
+
+### Verified
+- tsc 0. npm test with no database: 56 passed, 10 skipped. With a disposable local PG16 (port 55432, deleted afterwards): 66/66.
+- Planted bugs, then reverted: a global settings cache key → 1 failure; a router that ignores the tier → 2 failures.
+
+### Not verified
+- The identity.ts fix is not deployed (live is still d9bf799a). TENANCY.md not written (the learner's). Client screenshots for the enterprise user and a refusal are still pending.
+- Redeployed step 07 with the identity fix: version 46dc8366-b6b4-4902-bf17-e0dc3b65b5be (plain `wrangler deploy`, existing secret kept). Live /mcp 401 + resource_metadata, /sign-in 200, BETTER_AUTH_SECRET listed. Not verified: a tool call in a client on this version.
+- chatgpt-2.png saved: ChatGPT signed in as fayaz (enterprise) shows only fayaz's company and its own newest #123/#122 (no #124), on version 46dc8366. Still pending: a cross-company refusal screenshot.
+- chatgpt-3.png saved: fayaz asked for Sajid Traders's orders; ChatGPT found only fayaz's company via list_my_companies and fetched nothing (refusal by design: no tool takes a company). Screenshot evidence for Step 7 is now complete.
+- The learner deleted the repo-root owner credentials file (confirmed gone: no *neon-owner* file in the repo). The step-07 neondb_owner password reset is still pending.
