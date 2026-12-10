@@ -102,8 +102,7 @@ Live /mcp URL: https://learn-mcp-step-07.sajid0875-mcp.workers.dev/mcp
 
 ## Still to do
 
-- `TENANCY.md`: the isolation-model comparison, the decision, the boundaries
-  from the README's implementation contract, and the test results.
+- Review `TENANCY.md` (drafted December 10, 2026) and edit it into your own words.
 - Reset the step-07 `neondb_owner` password in the Neon console (the owner
   file was deleted on December 8, 2026, but the password in it still works).
 

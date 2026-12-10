@@ -309,3 +309,14 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 - chatgpt-2.png saved: ChatGPT signed in as fayaz (enterprise) shows only fayaz's company and its own newest #123/#122 (no #124), on version 46dc8366. Still pending: a cross-company refusal screenshot.
 - chatgpt-3.png saved: fayaz asked for Sajid Traders's orders; ChatGPT found only fayaz's company via list_my_companies and fetched nothing (refusal by design: no tool takes a company). Screenshot evidence for Step 7 is now complete.
 - The learner deleted the repo-root owner credentials file (confirmed gone: no *neon-owner* file in the repo). The step-07 neondb_owner password reset is still pending.
+
+## 2026-12-10 – Step 07: TENANCY.md draft
+- The learner committed and pushed 27d0b86, tagged step-07-done (on the remote). TENANCY.md and the reflection were missing from it.
+- Drafted step-07-multi-tenancy/TENANCY.md for the learner to review:
+  - the pool, bridge and silo comparison, and the decision;
+  - the "silo lite" trade-off (the enterprise database shares the branch's compute and roles);
+  - the implementation contract, and every place company data is touched;
+  - the limits: invitations can't be accepted (no email verification), SSO not built, tier changes are manual;
+  - the test results.
+- Claims checked against the code: catalog org_id filters, composite foreign keys in 004, the 11 tests in cross-tenant.test.ts, requireEmailVerificationOnInvitation in auth.ts.
+- Per SUBMITTING.md, pushed tags are final: the fix goes in a new commit tagged step-07-done-v2. The reflection was deferred by the learner.
