@@ -320,3 +320,71 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
   - the test results.
 - Claims checked against the code: catalog org_id filters, composite foreign keys in 004, the 11 tests in cross-tenant.test.ts, requireEmailVerificationOnInvitation in auth.ts.
 - Per SUBMITTING.md, pushed tags are final: the fix goes in a new commit tagged step-07-done-v2. The reflection was deferred by the learner.
+
+## 2026-12-10 – Step 08: search by meaning with pgvector (local build)
+
+### What changed
+- The spec is at agentic-engineering/specs/step-08-semantic-search-pgvector.md. The learner said "implement now", so there was no separate spec review.
+- Copied step 7 into step-08-semantic-search-pgvector/ (README, NOTES, TENANCY and the PNGs not copied). Renamed to learn-mcp-step-08; compatibility_date 2026-12-10; `ai` binding added.
+- Migrations:
+  - 009: new role stockroom_step08_connector, and step 7's role revoked here.
+  - 010: pgvector; policy_documents and policy_passages with forced RLS; the EXECUTE grant loop for the extension's functions only; product descriptions, embeddings and model; three sample products; HNSW indexes.
+- New files:
+  - src/embedding.ts: bge-m3 through the binding and REST, a dimension check, the offline test embedder, and a threshold per model.
+  - src/policies.ts: the splitter, SQL search, document replace and product search.
+  - src/retrieval-eval.ts.
+- Three new tools in server.ts. Scripts: embed, eval:retrieval (--embedder, --sweep). evals/retrieval.json (12 questions) and baseline.json (test-hash-v1: 8/10, 2/2 at 0.15).
+- Repo-root .github/workflows/step-08.yml: typecheck, npm test with a pgvector/pgvector:pg16 service, and the eval.
+- Step .gitignore re-includes .env.workers-ai.example.
+- Cloud, with approval: D1 learn-mcp-step-08-auth (f042375b…; 5 of 10) with remote auth migrations, and KV learn-mcp-step-08-settings (713754c6…).
+
+### Verified
+- Typecheck 0. npm test without a DB: 68 passed, 18 skipped. With Docker pgvector/pgvector:pg16 (pgvector 1.0.0; container step08-pgvector on 127.0.0.1:55433, local-only password): 86/86.
+- EXPLAIN: the company filter uses the pkey plus a sort, even at 20k passages. HNSW is used only without the filter. Recorded in NOTES.md.
+
+### Not verified
+- The bge-m3 eval (no Workers AI token yet), so the bge-m3 threshold of 0.55 is a placeholder.
+- The Neon branch, Hyperdrive, the deploy, and client tests.
+- The CI workflow has not run on GitHub yet.
+- Hybrid search was not tried: the demo catalog has no codes.
+- Later the same day: Neon branch step-08 was created from step-07 in the console (built-in browser; auto-delete never; host ep-rough-mode-bi2fyxu9). "Copy snippet" did not reach the system clipboard. Created the git-ignored step-08 owner file with a password placeholder for the learner to fill in. A Python check of whether it was filled was blocked by the auto-mode classifier (it read like a way around the hook). That was correct; don't retry.
+- Review fixes, from 2 reviewers with 0 blockers:
+  - 010 writes only the demo companies under their tenant setting (no NO FORCE), and revokes TRUNCATE from the owner too.
+  - iterative HNSW scans;
+  - embed.ts: tier-only URL, a product check, embedding outside the transaction, a single write transaction;
+  - search errors and descriptions; the baseline binding;
+  - tests for B-only product isolation and the connector's EXECUTE on cosine_distance;
+  - compare:products (local, test embedder: words 1/3, meaning 0/3), so no hybrid.
+  - Tests 87/87 with pgvector.
+- Owner URL: the learner copied the Neon snippet, and a scratch script piped pbpaste into the git-ignored step-08 owner file. It printed only checks (role, step-08 host, password present, direct host), and then cleared the clipboard. db:migrate:all applied 009 and 010 to neondb and stockroom_enterprise. Neon pgvector is 0.8.7.
+- Connector password set once (not shown). The connector sees 0 orders and 0 passages without a tenant. Hyperdrive: shared c7c67214…, enterprise 645bb6b5…, caching disabled; hyperdrive:check passed for both.
+- Removed a // comment from wrangler.jsonc, because check-hyperdrive.ts parses it with JSON.parse.
+- Not done yet: the Workers AI token, the bge-m3 eval and threshold, the deploy, and client tests.
+
+## 2026-12-11 – Step 08: Workers AI token and bge-m3 threshold
+
+### What changed
+- The learner created a Workers AI token (Workers AI Read + Write, this account only, 7-day expiry). A scratch script wrote it from the clipboard into the git-ignored `.env.workers-ai`, printing only checks, then cleared the clipboard. The first copy was the account ID, which the checks caught (401). The second was a real token: verify returned active on the account endpoint, and a bge-m3 call returned 200. Account ID from `wrangler whoami`.
+- Ran `eval:retrieval --embedder bge-m3 --sweep`. Off-topic questions scored at most 0.429; the weakest answerable question scored 0.512. The 0.45–0.50 band gave 9/10, 2/2, 0 false abstentions.
+- Set `BGE_M3_THRESHOLD` to 0.47, the midpoint of the gap, in `src/embedding.ts`. The learner said "complete the work" while the threshold question was open, so the recommended value was used; they can change it. Baseline recorded in `evals/baseline.json` (`@cf/baai/bge-m3`: 9 found, 2 abstentions). NOTES.md: results table, a threshold section, and the harbor-2 model miss.
+
+### Verified
+- bge-m3 eval at 0.47: 9/10, 2/2, 0 false abstentions, at baseline. Test-embedder eval: 8/10, 2/2, at baseline.
+- Typecheck exit 0. `npm test` with no database: 68 passed, 19 skipped. Docker wasn't running, so the pgvector suites didn't run. They use the test embedder, not the changed constant.
+
+### Not verified
+- Deploy, embedding the policies on Neon, client tests and screenshots, the CI run on GitHub.
+- The token expires around 18 December, so delete it in Cloudflare after step 8.
+
+### Deploy (same day, approved by the learner)
+- Deployed learn-mcp-step-08, version 54abbaab-f64d-428c-b99f-17fcf9b79b0f. A fresh BETTER_AUTH_SECRET went in through `--secrets-file` from a 0600 temp file, deleted afterwards (`secret list` shows secret_text).
+- Live: /mcp 401 + resource_metadata, protected-resource metadata correct, authorization-server metadata 200 at the issuer path (the root path is 404, same as step 7), /sign-in 200, step 07 still 401.
+- Not verified: sign-up, seeding, embed and any tool call on the live server.
+- The learner signed up through Claude as "Sajjid-traders" (the company name comes from the user name; the name was probably browser autofill) and chose to keep it. Company rWvmjFYX…MUCf, shared in tenant_registry. The consent page was still open: the learner had not clicked Allow yet, although D1 shows one oauthConsent row (not explained).
+- With approval: a scratch script read the owner URL from the ignored file and ran db:seed, then embed with harbor: 3 docs, 15 passages, 6 products, bge-m3. Counts with an org filter: 3 customers, 6 products (6 embedded), 36 orders, 3 policy docs. My passage-count query used a wrong column. A retry was blocked by the hook because it named .env; I didn't work around it, and the embed output covers it.
+- Client checks on the live server (learner's screenshots, converted to PNG):
+  - claude.png: cited answer, 10% cap, discounts line 3.
+  - claude-2.png: printer question abstained.
+  - chatgpt.png: cited answer. ChatGPT accepted the connector this time.
+  - chatgpt-2.png: abstained, best 0.438 against 0.470, 0 passages. That's above the eval's 0.429, probably because the query was reworded, so the margin is thin; noted in NOTES.
+- Open: Peak company (second tenant live), CI run on GitHub, reflection, defence video, commit, tag, form. The Workers AI token expires around 18 Dec.

@@ -1,0 +1,46 @@
+# Step 8 CI: type-check, the tests (including the pgvector tenant suite against
+# a throwaway Postgres with pgvector) and the retrieval question set with the
+# offline test embedder. Fails if found-in-top-three or abstentions drop below
+# step-08-semantic-search-pgvector/evals/baseline.json. No secrets, no network
+# calls to Cloudflare.
+name: step-08
+
+on:
+  push:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08.yml"]
+  pull_request:
+    paths: ["step-08-semantic-search-pgvector/**", ".github/workflows/step-08.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-08-semantic-search-pgvector
+    services:
+      postgres:
+        # Throwaway database for tests only; the password never leaves this job.
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_ADMIN_URL: postgresql://postgres:ci-only-password@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-08-semantic-search-pgvector/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval

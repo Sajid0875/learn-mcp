@@ -1,0 +1,8 @@
+{
+  "about": "Three product-code questions, to decide whether search by words should sit beside search by meaning (hybrid). The demo catalog's codes are product IDs. Each lists the productId that should come first.",
+  "questions": [
+    { "question": "What does product 5 cost?", "expect": 5 },
+    { "question": "Is item #4 a cold-chain product?", "expect": 4 },
+    { "question": "Do we have product 6 in stock?", "expect": 6 }
+  ]
+}
