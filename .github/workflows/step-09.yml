@@ -1,0 +1,68 @@
+# Step 9 CI: build the React widgets, type-check, run the tests (including
+# the cross-tenant and widget-isolation suites against a throwaway Postgres
+# with pgvector) and the retrieval question set with the offline test
+# embedder. No deploy unless the STEP09_DEPLOY repository variable is "true"
+# (and Cloudflare secrets are set); no network calls to Cloudflare otherwise.
+name: step-09
+
+on:
+  push:
+    paths: ["step-09-generative-ui-mcp-apps/**", ".github/workflows/step-09.yml"]
+  pull_request:
+    paths: ["step-09-generative-ui-mcp-apps/**", ".github/workflows/step-09.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-09-generative-ui-mcp-apps
+    services:
+      postgres:
+        # Throwaway database for tests only; the password never leaves this job.
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_ADMIN_URL: postgresql://postgres:ci-only-password@127.0.0.1:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-09-generative-ui-mcp-apps/package-lock.json
+      - run: npm ci
+      - run: npm run build:widgets
+      - run: npm run typecheck
+      - run: npm test
+      - name: Retrieval question set (test embedder)
+        run: npm run eval:retrieval
+
+  deploy:
+    # Only when the learner opts in with repository variables + secrets.
+    if: vars.STEP09_DEPLOY == 'true' && github.ref == 'refs/heads/main'
+    needs: test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-09-generative-ui-mcp-apps
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-09-generative-ui-mcp-apps/package-lock.json
+      - run: npm ci
+      - run: npm run deploy

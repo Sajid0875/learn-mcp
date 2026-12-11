@@ -388,3 +388,14 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
   - chatgpt.png: cited answer. ChatGPT accepted the connector this time.
   - chatgpt-2.png: abstained, best 0.438 against 0.470, 0 passages. That's above the eval's 0.429, probably because the query was reworded, so the margin is thin; noted in NOTES.
 - Open: Peak company (second tenant live), CI run on GitHub, reflection, defence video, commit, tag, form. The Workers AI token expires around 18 Dec.
+
+## 2026-12-12 – Step 09: imported from Muse, provisioned and deployed
+
+- Step 9 came from a Muse AI zip (`learn-mcp-steps-09-21`). It was checked first: it is based on the real step 8 (f1b3936), migrations 001–010 are byte-identical, the only new one is 011_step09_connector.sql, it uses standard MCP Apps APIs only, and the README was not changed. Copied in with .github/workflows/step-09.yml.
+- npm ci, build:widgets (645,133 B, under the 700,000 budget; matches a fresh rebuild), typecheck and npm test (74 passed, 20 DB tests skipped) all passed.
+- Cloudflare: D1 learn-mcp-step-09-auth (remote migrations 0001–0003), KV learn-mcp-step-09-settings, BETTER_AUTH_SECRET set (generated, never printed). Removed // comments from wrangler.jsonc for check-hyperdrive.
+- Neon: branch step-09 from step-08 (br-red-wave-bi88da61, host ep-broad-dust-bi2m74n5, auto-delete never), created by Claude in the built-in browser. The learner copied the owner string; a scratch script wrote the git-ignored .env.neon-owner, applied 011 to both DBs, set the connector password (bypassrls=false), and created Hyperdrive shared 3edb9454… and enterprise 63379cd1… with caching disabled. hyperdrive:check passed for both.
+- Deployed version ab07811f. Smoke test: /mcp 401 without a token, /sign-in 200, protected-resource metadata 200.
+- Still to do: sign-up, seed and embed for two companies, widget tests in Claude and ChatGPT, screenshots, test:db, reflection. .env.neon-owner is still on disk (needed for seeding).
+- Flagged: step 8's committed .env.workers-ai.example appears to hold the real account ID; the learner should check the token line.
+- Seeded Sajid Traders (MqozAiy9…): 3 customers, 6 products, 36 orders. The embed script failed because the step 8 Workers AI token is now invalid, so policies are to be added via add_policy_document in chat. OrdersTable widget verified live in Claude and ChatGPT; claude.png and chatgpt.png saved.

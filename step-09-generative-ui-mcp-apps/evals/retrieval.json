@@ -1,0 +1,17 @@
+{
+  "about": "Twelve questions, six per company: five the policies answer and one they don't. Each answerable question lists the passages (document and line in policies/<set>/) that count as a correct hit in the top three. Questions are in a user's own words, not the policy's.",
+  "questions": [
+    { "id": "harbor-1", "policySet": "harbor", "question": "Can I give a 15% discount to a new customer?", "expect": [{ "document": "discounts", "line": 3 }, { "document": "discounts", "line": 4 }] },
+    { "id": "harbor-2", "policySet": "harbor", "question": "A customer opened the box and now wants to send it back. What's our rule?", "expect": [{ "document": "returns", "line": 4 }] },
+    { "id": "harbor-3", "policySet": "harbor", "question": "Can a brand-new client buy on credit?", "expect": [{ "document": "credit-terms", "line": 3 }, { "document": "credit-terms", "line": 4 }] },
+    { "id": "harbor-4", "policySet": "harbor", "question": "Do vaccine coolers get a discount?", "expect": [{ "document": "discounts", "line": 6 }] },
+    { "id": "harbor-5", "policySet": "harbor", "question": "What happens if a customer pays an invoice late?", "expect": [{ "document": "credit-terms", "line": 5 }, { "document": "credit-terms", "line": 7 }] },
+    { "id": "harbor-6", "policySet": "harbor", "question": "What's the weather forecast for Karachi tomorrow?", "expect": "abstain" },
+    { "id": "peak-1", "policySet": "peak", "question": "What's the most I can knock off a new customer's first order?", "expect": [{ "document": "discounts", "line": 3 }] },
+    { "id": "peak-2", "policySet": "peak", "question": "Who pays the postage when a customer sends something back?", "expect": [{ "document": "returns", "line": 6 }] },
+    { "id": "peak-3", "policySet": "peak", "question": "Can we give cash back for a broken item?", "expect": [{ "document": "returns", "line": 4 }] },
+    { "id": "peak-4", "policySet": "peak", "question": "Do we charge interest on overdue invoices?", "expect": [{ "document": "credit-terms", "line": 7 }] },
+    { "id": "peak-5", "policySet": "peak", "question": "Can I stack two discounts on one order?", "expect": [{ "document": "discounts", "line": 7 }] },
+    { "id": "peak-6", "policySet": "peak", "question": "How do I reset the office printer?", "expect": "abstain" }
+  ]
+}
