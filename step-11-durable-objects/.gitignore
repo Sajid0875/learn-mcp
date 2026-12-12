@@ -1,0 +1,3 @@
+# The root .gitignore ignores every .env.* file; keep this template tracked.
+# The real .env.workers-ai and .env.neon-owner stay ignored.
+!.env.workers-ai.example

@@ -1,0 +1,4 @@
+{
+  "test-hash-v1": { "foundInTop3": 8, "correctAbstentions": 2 },
+  "@cf/baai/bge-m3": { "foundInTop3": 9, "correctAbstentions": 2 }
+}

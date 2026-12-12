@@ -408,3 +408,23 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 - Deployed version c3044a66. /mcp returned 404 right after deploy (route propagating), then 401; /sign-in 200.
 - Still to do: sign-up, seeding, skills tests in Claude and ChatGPT, screenshots, reflection, defence video (milestone).
 - Seeded step 10 company zryjMTMn… (3 customers, 6 products, 36 orders; embed blocked by the dead token, so policies go in via chat). claude.png (step10 sales charts during the review) and chatgpt.png (December 2025 review using the 10% playbook target) saved.
+
+## 2026-12-12 – Step 11: imported from Muse, provisioned and deployed
+
+- Muse step 11 is based on our step 10 (only config differs). Checked against the step README:
+  - The `UserState` Durable Object is named `org:<orgId>:user:<userId>` through tenantObjectName from the verified identity, never from tool input.
+  - add_to_draft, view_draft, clear_draft and submit_draft. submit_draft uses the draft's UUID as the create_order requestId, freezes the draft while it submits, and clears it only after the save.
+  - An exact limit of 20 write calls per minute, checked first in all 9 write tools, with a retry time in the error. It fails closed.
+  - A 24-hour alarm plus a lazy expiry check.
+  - The only new migration is 013_step11_connector.sql; 001–012 are byte-identical. The README was not changed.
+- Copied in, with .github/workflows/step-11.yml.
+- npm ci, build:widgets (matches the zip), typecheck 0, npm test: 88 passed, 22 DB tests skipped (Docker didn't start).
+- Cloud work, approved by the learner:
+  - D1 learn-mcp-step-11-auth (8 of 10; migrations 0001–0003 applied) and KV learn-mcp-step-11-settings.
+  - Neon branch step-11 from step-10 (br-broad-breeze-binb2smh, host ep-icy-waterfall-binbaod8, auto-delete never), created in the built-in browser. The owner file was built by a scratch script from step 10's, changing only the host (the branch inherits the owner password). The learner also copied the string; it matched, and the clipboard was cleared.
+  - db:migrate:all applied 013. The connector password was set (not shown); the role is least-privilege and sees 0 rows without a tenant.
+- Hyperdrive: learn-mcp-step-11-shared a8bca984… (caching off). The enterprise config was refused because the account is at the Workers Free limit of 10 Hyperdrive configs. The learner chose to point HYPERDRIVE_ENTERPRISE at the shared config for now; this is recorded in NOTES.md as a known deviation. hyperdrive:check passes for both.
+- Deployed version 27f4a872 with a fresh BETTER_AUTH_SECRET from a 0600 temp file, deleted afterwards. Smoke test: /mcp 401 + resource_metadata, /sign-in 200, PRM 200, step 10 still 401.
+- Still to do: sign-up as two companies, seeding, the draft and rate-limit tests in Claude and ChatGPT, screenshots, test:db (CI or Docker), practice answers, reflection, commit and tag.
+- Steps 12–21 each need 2 more Hyperdrive configs. Decide between cleaning up graded steps and moving to Workers Paid before step 12.
+- Later the same day: the learner signed up on step 11 as "Sajid Traders's company" (M9c6oe5p…, shared tier, 1 user). Seeded with a scratch script that used the shared owner URL without printing it: 3 customers, 6 products, 36 orders, 108 order items. Policies weren't embedded (the Workers AI token is dead); add them through add_policy_document in chat if needed.
