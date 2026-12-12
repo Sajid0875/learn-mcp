@@ -1,0 +1,7 @@
+# Fresh Step 10 secret: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-a-fresh-random-secret
+BETTER_AUTH_URL=http://localhost:8787
+# No DATABASE_URL in the Worker. For local Hyperdrive, export the environment
+# variables CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_SHARED
+# and CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE from
+# a git-ignored shell/secret-manager file, using this step's connector role.

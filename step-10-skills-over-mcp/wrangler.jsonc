@@ -1,0 +1,39 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-10",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-11",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "BETTER_AUTH_URL": "https://learn-mcp-step-10.sajid0875-mcp.workers.dev"
+  },
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-10-auth",
+      "database_id": "cece526c-c4e4-4034-9bdd-a6e5d4a4f6a0",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE_SHARED",
+      "id": "175a548724354135889373faccbb7d1c"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "88b5cfb8fbb74733930bd24da5dbc6e4"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "SETTINGS",
+      "id": "f0f87e61a98d481e957516400495d9e1"
+    }
+  ]
+}

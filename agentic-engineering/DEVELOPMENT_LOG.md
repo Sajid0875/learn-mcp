@@ -399,3 +399,12 @@ Newest entry first. Each entry: what was done, decisions and why, what was verif
 - Still to do: sign-up, seed and embed for two companies, widget tests in Claude and ChatGPT, screenshots, test:db, reflection. .env.neon-owner is still on disk (needed for seeding).
 - Flagged: step 8's committed .env.workers-ai.example appears to hold the real account ID; the learner should check the token line.
 - Seeded Sajid Traders (MqozAiy9…): 3 customers, 6 products, 36 orders. The embed script failed because the step 8 Workers AI token is now invalid, so policies are to be added via add_policy_document in chat. OrdersTable widget verified live in Claude and ChatGPT; claude.png and chatgpt.png saved.
+
+## 2026-12-12 – Step 10: imported from Muse, provisioned and deployed
+
+- Muse step 10 is based on our step 9 (only config differs). It adds 012_skills_over_mcp.sql (company_playbooks with forced RLS, stockroom_step10_connector, step 9 role revoked on this branch), src/skills/ and src/playbook.ts. README unchanged. Copied in with .github/workflows/step-10.yml.
+- npm ci, build:widgets (matches a fresh rebuild), typecheck and npm test (82 passed, 21 DB tests skipped) passed.
+- D1 learn-mcp-step-10-auth (migrations applied), KV learn-mcp-step-10-settings, BETTER_AUTH_SECRET set. Neon branch step-10 from step-09 (br-divine-surf-bio5e5i7, host ep-royal-block-bib3q8c7, auto-delete never), created by Claude in the browser. Generic setup script: 012 applied to both DBs, connector password set (bypassrls=false), Hyperdrive shared 175a5487… and enterprise 88b5cfb8… with caching off; hyperdrive:check passed.
+- Deployed version c3044a66. /mcp returned 404 right after deploy (route propagating), then 401; /sign-in 200.
+- Still to do: sign-up, seeding, skills tests in Claude and ChatGPT, screenshots, reflection, defence video (milestone).
+- Seeded step 10 company zryjMTMn… (3 customers, 6 products, 36 orders; embed blocked by the dead token, so policies go in via chat). claude.png (step10 sales charts during the review) and chatgpt.png (December 2025 review using the 10% playbook target) saved.

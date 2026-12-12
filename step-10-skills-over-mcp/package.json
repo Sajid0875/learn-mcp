@@ -1,0 +1,48 @@
+{
+  "name": "learn-mcp-step-10",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:widgets": "node --experimental-strip-types scripts/build-widgets.ts",
+    "dev": "npm run build:widgets && wrangler dev",
+    "deploy": "npm run build:widgets && wrangler deploy",
+    "typecheck": "node scripts/typecheck.ts",
+    "test": "vitest run",
+    "auth:generate": "auth generate --config auth.cli.ts --output migrations/0001_better_auth.sql",
+    "db:migrate:local": "wrangler d1 migrations apply AUTH_DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply AUTH_DB --remote",
+    "db:migrate": "node --experimental-strip-types scripts/migrate.ts",
+    "db:migrate:all": "node --env-file-if-exists=.env.neon-owner scripts/migrate-all.ts",
+    "db:seed": "node --experimental-strip-types scripts/seed.ts",
+    "embed": "node --env-file-if-exists=.env.workers-ai --env-file-if-exists=.env.neon-owner scripts/embed.ts",
+    "eval:retrieval": "node --env-file-if-exists=.env.workers-ai scripts/eval-retrieval.ts",
+    "hyperdrive:check": "node scripts/check-hyperdrive.ts",
+    "test:db": "vitest run --config vitest.db.config.ts",
+    "compare:products": "node --env-file-if-exists=.env.workers-ai --env-file-if-exists=.env.neon-owner scripts/compare-product-search.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.34.1",
+    "better-auth": "1.7.30",
+    "pg": "8.16.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@types/node": "24.19.4",
+    "@types/pg": "8.15.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "auth": "1.7.30",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12",
+    "wrangler": "4.171.0"
+  }
+}
